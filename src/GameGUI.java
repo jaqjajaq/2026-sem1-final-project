@@ -1,6 +1,5 @@
 import javax.swing.*;
 import java.awt.*;
-import java.awt.event.*;
 
 // names
 // start of the game
@@ -9,79 +8,57 @@ import java.awt.event.*;
 // game statistics
 
 public class GameGUI {
-    JFrame frame;
-    Player player1;
-    Player player2;
-    GameMaster game;
-
-    StartMenu startMenu;
-    GameUI gameUI;
-    End end;
-
-    private class End extends JPanel {
-
-    }
-
-    private class GameUI extends JPanel {
-        public GameUI() {
-            setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-
-            JPanel actions = new JPanel();
-
-            JPanel player1Cards = new JPanel();
-            player1Cards.add(new JLabel(player1.getName()));
-
-            JPanel player2Cards = new JPanel();
-            player2Cards.add(new JLabel(player2.getName()));
-
-            add(actions);
-            add(player1Cards);
-            add(player2Cards);
-        }
-    }
-
-    private class StartMenu extends JPanel {
-        public StartMenu() {
-            JTextField player1Name = new JTextField(20);
-            JTextField player2Name = new JTextField(20);
-            JButton startGame = new JButton("Start Game");
-
-            ActionListener startListener = new ActionListener() {
-                @Override
-                public void actionPerformed(ActionEvent ae) {
-                    String name1 = player1Name.getText();
-                    String name2 = player2Name.getText();
-
-                    player1 = new Player(name1);
-                    player2 = new Player(name2);
-
-                    game = new GameMaster(player1, player2);
-
-                    gameUI = new GameUI();
-
-                    frame.setContentPane(gameUI);
-                    frame.revalidate();
-                    frame.repaint();
-                }
-            };
-
-            startGame.addActionListener(startListener);
-
-            add(player1Name);
-            add(player2Name);
-            add(startGame);
-        }
-    }
+    private JFrame frame;
+    private GameMaster game;
 
     public GameGUI() {
         frame = new JFrame("Final Project");
-        frame.setSize(800, 600);
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        frame.setLocationRelativeTo(null); // Center on screen
+        frame.setResizable(false);
 
-        startMenu = new StartMenu();
+        MainMenuGUI mainMenu = new MainMenuGUI(this);
 
-        frame.setContentPane(startMenu);
+        mainMenu.setPreferredSize(new Dimension(800, 600));
+        frame.setContentPane(mainMenu);
+        frame.pack();
+        frame.setLocationRelativeTo(null);
         frame.setVisible(true);
+    }
+
+    public void navigate(String panel) {
+        JPanel newPanel;
+
+        switch (panel) {
+            case "Main Menu":
+                newPanel = new MainMenuGUI(this);
+                break;
+            case "New Game":
+                newPanel = new NewGameGUI(this);
+                break;
+            case "Play":
+                newPanel = new PlayGUI(this, game);
+                break;
+            default:
+                newPanel = new MainMenuGUI(this);
+                break;
+        }
+
+        newPanel.setPreferredSize(new Dimension(800, 600));
+        frame.setContentPane(newPanel);
+        frame.pack();
+        frame.revalidate();
+        frame.repaint();
+    }
+
+    public void startGame(String name1, String name2) {
+        Player player1 = new Player(name1);
+        Player player2 = new Player(name2);
+        game = new GameMaster(player1, player2);
+
+        for (int i = 0; i < 10; i++) {
+            game.dealCard();
+        }
+
+        navigate("Play");
     }
 }

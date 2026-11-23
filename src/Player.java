@@ -1,10 +1,9 @@
-import java.util.ArrayList;
-
 public class Player {
     private final String name;
     private boolean hasFullHand;
     private int tokens;
-    private ArrayList<Card> cards = new ArrayList<>();
+    private Card[] cards = new Card[5];
+    private int cardCount = 0;
 
     public Player(String n) {
         name = n;
@@ -25,7 +24,11 @@ public class Player {
     }
 
     public Card getActiveCard() {
-        return cards.getFirst();
+        return cards[0];
+    }
+
+    public Card[] getHand() {
+        return cards;
     }
 
     public void claimToken() {
@@ -33,23 +36,28 @@ public class Player {
     }
 
     public void drawCard(Card c) {
-        cards.add(c);
+        cards[cardCount] = c;
+        cardCount++;
 
-        if (cards.size() == 5)
+        if (cardCount == 5)
             hasFullHand = true;
     }
 
     public void discard() {
-        cards.removeFirst();
+        for (int i = 0; i < cardCount - 1; i++) {
+            cards[i] = cards[i + 1];
+        }
+        cards[cardCount - 1] = null;
+        cardCount--;
 
         hasFullHand = false;
     }
 
     private int findCard() {
         int found = 0;
-        for (int i = 1; i < cards.size(); i++) {
-            Card currentCard = cards.get(found);
-            Card newCard = cards.get(i);
+        for (int i = 1; i < cardCount; i++) {
+            Card currentCard = cards[found];
+            Card newCard = cards[i];
 
             int determiningProduct = newCard.getHealth() * newCard.getPower();
 
@@ -61,16 +69,15 @@ public class Player {
     }
 
     public String swap() {
-        if (cards.size() == 1)
+        if (cardCount == 1)
             return "    " + name + " has no other card to swap with. Turn forfeited.";
 
         Card activeCard = getActiveCard();
         int newCardIndex = findCard();
-        Card newCard = cards.get(newCardIndex);
+        Card newCard = cards[newCardIndex];
 
-        cards.set(0, newCard);
-        // can use Collections.swap()
-        cards.set(newCardIndex, activeCard);
+        cards[0] = newCard;
+        cards[newCardIndex] = activeCard;
 
         return String.format("    %s is now active with %d health.", newCard.getName(), newCard.getHealth());
     }
@@ -80,7 +87,8 @@ public class Player {
 
         String longestName = "";
         String longestHealth = "";
-        for (Card c : cards) {
+        for (int i = 0; i < cardCount; i++) {
+            Card c = cards[i];
             if (c != null) {
                 if (c.getName().length() > longestName.length()) {
                     longestName = c.getName();
@@ -93,7 +101,8 @@ public class Player {
             }
         }
 
-        for (Card c : cards) {
+        for (int i = 0; i < cardCount; i++) {
+            Card c = cards[i];
             String name = c.getName();
             String health = Integer.toString(c.getHealth());
             String padName = " ".repeat(longestName.length() - name.length());

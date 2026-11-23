@@ -1,13 +1,12 @@
 import javax.swing.*;
-import javax.swing.border.*;
-import java.awt.*;
 import java.awt.event.*;
 
-public class StartMenu extends JPanel {
-    public StartMenu(GameGUI gui) {
+public class NewGameGUI extends JPanel {
+    public NewGameGUI(GameGUI gui) {
         JTextField player1Name = new JTextField(20);
         JTextField player2Name = new JTextField(20);
         JButton startGame = new JButton("Start Game");
+        JButton backButton = new JButton("Back");
 
         ActionListener startListener = new ActionListener() {
             @Override
@@ -19,10 +18,19 @@ public class StartMenu extends JPanel {
             }
         };
 
+        ActionListener backListener = new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent ae) {
+                gui.navigate("Main Menu");
+            }
+        };
+
         startGame.addActionListener(startListener);
+        backButton.addActionListener(backListener);
 
         add(player1Name);
         add(player2Name);
         add(startGame);
+        add(backButton);
     }
 }
