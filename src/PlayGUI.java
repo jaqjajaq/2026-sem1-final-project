@@ -13,6 +13,8 @@ public class PlayGUI extends JPanel {
     private JTextArea gameLogs;
     private JPanel p1Cards;
     private JPanel p2Cards;
+    private JPanel p1Tokens;
+    private JPanel p2Tokens;
     private JButton attackButton;
     private JButton swapButton;
 
@@ -28,6 +30,25 @@ public class PlayGUI extends JPanel {
         int padding = 15;
         setBorder(new EmptyBorder(padding,padding,padding,padding));
 
+        add(createHeader(), BorderLayout.NORTH);
+        add(createCardsArea(), BorderLayout.CENTER);
+
+        for (int i = 0; i < 10; i++) {
+            game.dealCard();
+        }
+
+        queue.addAll(game.takeEvents());
+
+        timer = new Timer(100, new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent ae) {
+                tick();
+            }
+        });
+        timer.start();
+    }
+
+    public JPanel createHeader() {
         JPanel header = new JPanel();
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
 
@@ -60,52 +81,79 @@ public class PlayGUI extends JPanel {
         JScrollPane status = new JScrollPane(gameLogs);
         status.setBorder(BorderFactory.createLineBorder(Color.BLACK));
 
-        JPanel buttons = createButtons();
-
         actions.add(status, BorderLayout.CENTER);
-        actions.add(buttons, BorderLayout.EAST);
+        actions.add(createButtons(), BorderLayout.EAST);
 
         setActionsEnabled(false);
 
         header.add(topbar);
         header.add(actions);
 
+        return header;
+    }
+
+    private JPanel createButtons() {
+        JPanel buttons = new JPanel();
+        buttons.setLayout(new GridLayout(2, 1, 0, 15));
+        buttons.setPreferredSize(new Dimension(250, 130));
+
+        attackButton = new JButton("Attack");
+        attackButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent ae) {
+                doAction("attack");
+            }
+        });
+        buttons.add(attackButton);
+
+        swapButton = new JButton("Swap");
+        swapButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent ae) {
+                doAction("swap");
+            }
+        });
+
+        buttons.add(swapButton);
+        return buttons;
+    }
+
+    private JPanel createRow(Player p, JPanel cards, JPanel tokens) {
+        JPanel row = new JPanel(new BorderLayout(15, 0));
+        row.setBorder(BorderFactory.createTitledBorder(p.getName()));
+
+        row.add(cards, BorderLayout.CENTER);
+        row.add(tokens, BorderLayout.EAST);
+        return row;
+    }
+
+    public JPanel createCardsArea() {
         JPanel cardsArea = new JPanel(new GridLayout(2, 1, 0, 15));
+
         p1Cards = new JPanel();
         p2Cards = new JPanel();
 
-        p1Cards.setBorder(BorderFactory.createTitledBorder(game.getPlayer1().getName()));
         p1Cards.setLayout(new FlowLayout(FlowLayout.CENTER, 25, 5));
-
-        p2Cards.setBorder(BorderFactory.createTitledBorder(game.getPlayer2().getName()));
         p2Cards.setLayout(new FlowLayout(FlowLayout.CENTER, 25, 5));
 
-        cardsArea.add(p1Cards);
-        cardsArea.add(p2Cards);
-
-        add(header, BorderLayout.NORTH);
-        add(cardsArea, BorderLayout.CENTER);
-
-        for (int i = 0; i < 10; i++) {
-            game.dealCard();
+        p1Tokens = new JPanel(new GridLayout(3, 1, 0, 10));
+        p2Tokens = new JPanel(new GridLayout(3, 1, 0, 10));
+        for (int i = 0; i < 3; i++) {
+            p1Tokens.add(new TokenGUI());
+            p2Tokens.add(new TokenGUI());
         }
 
-        queue.addAll(game.takeEvents());
+        cardsArea.add(createRow(game.getPlayer1(), p1Cards, p1Tokens));
+        cardsArea.add(createRow(game.getPlayer1(), p2Cards, p2Tokens));
 
-        timer = new javax.swing.Timer(100, new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent ae) {
-                tick();          // just forwards to a normal PlayGUI method
-            }
-        });
-        timer.start();
+        return cardsArea;
     }
 
     private void tick() {
         if (queue.isEmpty()) {
             if (game.hasWinner()) {
                 timer.stop();
-                gui.navigate("End");   // or whatever your end screen is
+                gui.navigate("End");
             } else {
                 setActionsEnabled(true);
             }
@@ -170,7 +218,13 @@ public class PlayGUI extends JPanel {
                 hand4.repaint();
                 break;
             case "token":
-                System.out.println("Placeholder. Need Token GUI");
+                for (Component c : getPlayerTokensPanel(event.player).getComponents()) {
+                    TokenGUI t = (TokenGUI) c;
+                    if (!t.isFilled()) {
+                        t.fill();
+                        break;
+                    }
+                }
                 break;
             case "win":
                 timer.stop();
@@ -183,6 +237,10 @@ public class PlayGUI extends JPanel {
         return p == game.getPlayer1() ? p1Cards : p2Cards;
     }
 
+    private JPanel getPlayerTokensPanel(Player p) {
+        return p == game.getPlayer1() ? p1Tokens : p2Tokens;
+    }
+
     private CardGUI getCardGUI(Player p, Card c) {
         JPanel hand = getPlayerHandJPanel(p);
         for (Component component : hand.getComponents()) {
@@ -191,32 +249,6 @@ public class PlayGUI extends JPanel {
             }
         }
         return null;
-    }
-
-    private JPanel createButtons() {
-        JPanel buttons = new JPanel();
-        buttons.setLayout(new GridLayout(2, 1, 0, 15));
-        buttons.setPreferredSize(new Dimension(250, 130));
-
-        attackButton = new JButton("Attack");
-        attackButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent ae) {
-                doAction("attack");
-            }
-        });
-        buttons.add(attackButton);
-
-        swapButton = new JButton("Swap");
-        swapButton.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent ae) {
-                doAction("swap");
-            }
-        });
-
-        buttons.add(swapButton);
-        return buttons;
     }
 
     private void doAction(String move) {
@@ -239,5 +271,10 @@ public class PlayGUI extends JPanel {
     private void exitGame() {
         timer.stop();
         gui.navigate("Main Menu");
+    }
+
+    private void pause(int duration) {
+        timer.setInitialDelay(duration);
+        timer.restart();
     }
 }

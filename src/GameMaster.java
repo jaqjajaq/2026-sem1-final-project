@@ -149,7 +149,7 @@ public class GameMaster {
         String message = String.format("%s draws %s.\n", activePlayer.getName(), drawnCard.getName());
         events.add(GameEvent.deal(activePlayer, drawnCard, message));
         events.add(GameEvent.turn(++turns));
-        return message + "\n";
+        return message;
     }
 
     public String dealDamage(Card inPlay, Card target) {
