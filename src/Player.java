@@ -79,7 +79,7 @@ public class Player {
         cards[0] = newCard;
         cards[newCardIndex] = activeCard;
 
-        return String.format("    %s is now active with %d health.", newCard.getName(), newCard.getHealth());
+        return String.format("   %s is now active with %d health.", newCard.getName(), newCard.getHealth());
     }
 
     public String statusReport() {

@@ -173,6 +173,7 @@ public class PlayGUI extends JPanel {
                 System.out.println("Placeholder. Need Token GUI");
                 break;
             case "win":
+                timer.stop();
                 System.out.println("Placeholder. Win thing");
                 break;
         }
@@ -201,8 +202,7 @@ public class PlayGUI extends JPanel {
         attackButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent ae) {
-                game.play("attack");
-                queue.addAll(game.takeEvents());
+                doAction("attack");
             }
         });
         buttons.add(attackButton);
@@ -211,13 +211,24 @@ public class PlayGUI extends JPanel {
         swapButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent ae) {
-                game.play("swap");
-                queue.addAll(game.takeEvents());
+                doAction("swap");
             }
         });
 
         buttons.add(swapButton);
         return buttons;
+    }
+
+    private void doAction(String move) {
+        String name = game.getActivePlayer().getName();
+        if (!gameLogs.getText().endsWith("\n\n")) {
+            gameLogs.append("\n");
+        }
+        gameLogs.append(String.format("%s chose to %s!\n", name, move));
+        gameLogs.setCaretPosition(gameLogs.getDocument().getLength());
+
+        game.play(move);
+        queue.addAll(game.takeEvents());
     }
 
     private void setActionsEnabled(boolean enabled) {
