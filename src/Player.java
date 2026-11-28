@@ -70,7 +70,7 @@ public class Player {
 
     public String swap() {
         if (cardCount == 1)
-            return "    " + name + " has no other card to swap with. Turn forfeited.";
+            return String.format("    %s has no other card to swap with. Turn forfeited.", name);
 
         Card activeCard = getActiveCard();
         int newCardIndex = findCard();

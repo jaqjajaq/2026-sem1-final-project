@@ -38,6 +38,9 @@ public class GameGUI {
             case "Play":
                 newPanel = new PlayGUI(this, game);
                 break;
+            case "End":
+                newPanel = new EndGUI(this);
+                break;
             default:
                 newPanel = new MainMenuGUI(this);
                 break;
@@ -54,10 +57,6 @@ public class GameGUI {
         Player player1 = new Player(name1);
         Player player2 = new Player(name2);
         game = new GameMaster(player1, player2);
-
-        for (int i = 0; i < 10; i++) {
-            game.dealCard();
-        }
 
         navigate("Play");
     }

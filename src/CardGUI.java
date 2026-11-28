@@ -4,6 +4,8 @@ import java.awt.*;
 
 public class CardGUI extends JPanel {
     private Card card;
+    private JLabel health;
+    private JLabel power;
 
     public CardGUI(Card c) {
         card = c;
@@ -15,12 +17,18 @@ public class CardGUI extends JPanel {
         add(new JLabel(c.getName()), BorderLayout.NORTH);
         JPanel numbers = new JPanel();
         numbers.setLayout(new BorderLayout());
-        numbers.add(new JLabel(Integer.toString(c.getHealth())), BorderLayout.CENTER);
-        numbers.add(new JLabel(Integer.toString(c.getPower())), BorderLayout.EAST);
+        health = new JLabel(Integer.toString(c.getHealth()));
+        power = new JLabel(Integer.toString(c.getPower()));
+        numbers.add(health, BorderLayout.CENTER);
+        numbers.add(power, BorderLayout.EAST);
         add(numbers, BorderLayout.SOUTH);
     }
 
-    public void refresh() {
+    public Card getCard() {
+        return card;
+    }
 
+    public void setHealth(int newHealth) {
+        health.setText(Integer.toString(newHealth));
     }
 }

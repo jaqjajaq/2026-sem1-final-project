@@ -9,8 +9,9 @@ public class GameMaster {
     private int turns;
     private Player player1;
     private Player player2;
-    private ArrayList<Card> deck = new ArrayList<>();
+    private ArrayList<Card> deck;
     private boolean dealRandom;
+    private ArrayList<GameEvent> events;
 
     private void assembleDeck() {
         deck.add( new Card( "Dragon", "Aquira", 174, 26 ) );
@@ -60,6 +61,8 @@ public class GameMaster {
     }
 
     public GameMaster(Player a, Player b) {
+        deck = new ArrayList<>();
+        events = new ArrayList<>();
         assembleDeck();
         player1 = a;
         player2 = b;
@@ -69,6 +72,8 @@ public class GameMaster {
     }
 
     public GameMaster(Player a, Player b, String option) {
+        deck = new ArrayList<>();
+        events = new ArrayList<>();
         dealRandom = option.equalsIgnoreCase("random");
         if (option.equalsIgnoreCase("newCards")) {
             assembleExternalDeck();
@@ -83,6 +88,8 @@ public class GameMaster {
     }
 
     public GameMaster(Player a, Player b, String option1, String option2) {
+        deck = new ArrayList<>();
+        events = new ArrayList<>();
         dealRandom = option1.equalsIgnoreCase("random") || option2.equalsIgnoreCase("random");
         if (option1.equalsIgnoreCase("newCards") || option2.equalsIgnoreCase("newCards")) {
             assembleExternalDeck();
@@ -133,15 +140,16 @@ public class GameMaster {
 
         Card drawnCard;
         if (dealRandom) {
-            drawnCard = deck.remove(rand.nextInt(deck.size() - 1));
+            drawnCard = deck.remove(rand.nextInt(deck.size()));
         } else {
             drawnCard = deck.removeFirst();
         }
 
         activePlayer.drawCard(drawnCard);
-        turns++;
-
-        return String.format("%s draws %s.\n", activePlayer.getName(), drawnCard.getName());
+        String message = String.format("%s draws %s.\n", activePlayer.getName(), drawnCard.getName());
+        events.add(GameEvent.deal(activePlayer, drawnCard, message));
+        events.add(GameEvent.turn(++turns));
+        return message;
     }
 
     public String dealDamage(Card inPlay, Card target) {
@@ -162,6 +170,8 @@ public class GameMaster {
         output += String.format("    %s deals %d damage on %s.", inPlay.getName(), power, target.getName());
         output += String.format("\n    %s has %d health left.", target.getName(), target.getHealth());
 
+        events.add(GameEvent.damage(getTargetPlayer(), target, target.getHealth(), output));
+
         return output;
     }
 
@@ -179,29 +189,49 @@ public class GameMaster {
         return output;
     }
 
+    public Player getActivePlayer() {
+        return (turns % 2 == 1) ? player1 : player2;
+    }
+
+    public Player getTargetPlayer() {
+        return (turns % 2 == 1) ? player2 : player1;
+    }
+
     public String play(String action) {
-        Player activePlayer = (turns % 2 == 1) ? player1 : player2;
-        Player targetPlayer = (turns % 2 == 1) ? player2 : player1;
+        Player activePlayer = getActivePlayer();
+        Player targetPlayer = getTargetPlayer();
 
         if (action.equals("swap")) {
-            Card swapped = activePlayer.getActiveCard();
-            turns++;
-            return String.format("    %s swaps out %s...\n%s", activePlayer.getName(), swapped.getName(), activePlayer.swap());
+            Card oldFront = activePlayer.getActiveCard();
+            String result = activePlayer.swap();
+            Card newFront = activePlayer.getActiveCard();
+
+            String message = String.format("    %s swaps out %s...\n%s", activePlayer.getName(), oldFront.getName(), result);
+
+            events.add(GameEvent.swap(activePlayer, oldFront, newFront, message));
+            events.add(GameEvent.turn(++turns));
+            return message;
         } else if (action.equals("attack")) {
             Card activeCard = activePlayer.getActiveCard();
             Card targetCard = targetPlayer.getActiveCard();
 
-            String output = String.format("    %s attacks with %s.", activePlayer.getName(), activeCard.getName());
+            String attackMessage = String.format("    %s attacks with %s.", activePlayer.getName(), activeCard.getName());
+            events.add(GameEvent.attack(attackMessage));
+            String output = attackMessage;
             output += "\n" + dealDamage(activeCard, targetCard);
 
             // Card defeated
             // Discard & draw
             if (targetCard.getHealth() <= 0) {
                 targetPlayer.discard();
-                output += String.format("\n    %s discards %s.", targetPlayer.getName(), targetCard.getName());
+                String discardMessage = String.format("\n    %s discards %s.", targetPlayer.getName(), targetCard.getName());
+                events.add(GameEvent.discard(targetPlayer, targetCard, discardMessage));
+                output += discardMessage;
 
                 if (deck.isEmpty()) {
-                    output += "\n    The deck is empty.";
+                    String emptyMessage = "\n    The deck is empty.";
+                    output += emptyMessage;
+                    events.add(GameEvent.draw(null, null, emptyMessage));
                 } else {
                     Card drawnCard;
 
@@ -217,20 +247,27 @@ public class GameMaster {
                     }
 
                     targetPlayer.drawCard(drawnCard);
-                    output += String.format("\n    %s draws %s.", targetPlayer.getName(), drawnCard.getName());
+                    String drawMessage = String.format("\n    %s draws %s.", targetPlayer.getName(), drawnCard.getName());
+                    events.add(GameEvent.draw(targetPlayer, drawnCard, drawMessage));
+                    output += drawMessage;
                 }
 
                 activePlayer.claimToken();
-                output += String.format("\n    %s gets a token!", activePlayer.getName());
+                String tokenMessage = String.format("\n    %s gets a token!", activePlayer.getName());
+                events.add(GameEvent.token(activePlayer, tokenMessage));
+                output += tokenMessage;
 
                 if (activePlayer.getTokens() == 3) {
                     isWon = true;
-                    output += String.format("\n%s wins!!!", activePlayer.getName());
+                    String winMessage = String.format("\n%s wins!!!", activePlayer.getName());
+                    events.add(GameEvent.win(activePlayer, winMessage));
+                    output += winMessage;
+
                     return output;
                 }
             }
 
-            turns++;
+            events.add(GameEvent.turn(++turns));
             return output;
         }
 
@@ -243,5 +280,15 @@ public class GameMaster {
 
     public Player getPlayer2() {
         return player2;
+    }
+
+    public int getTurns() {
+        return turns;
+    }
+
+    public ArrayList<GameEvent> takeEvents() {
+        ArrayList<GameEvent> copy = new ArrayList<>(events);
+        events.clear();
+        return copy;
     }
 }
