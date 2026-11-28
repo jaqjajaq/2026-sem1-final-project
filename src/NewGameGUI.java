@@ -8,6 +8,9 @@ public class NewGameGUI extends JPanel {
         JButton startGame = new JButton("Start Game");
         JButton backButton = new JButton("Back");
 
+        JCheckBox random = new JCheckBox("Randomize card dealing");
+        JCheckBox externalDeck = new JCheckBox("Randomize card dealing");
+
         ActionListener startListener = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent ae) {

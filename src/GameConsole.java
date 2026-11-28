@@ -10,17 +10,20 @@ public class GameConsole {
         System.out.printf("Welcome, %s and %s!\n", player1.getName(), player2.getName());
         System.out.println("The game begins.\n");
 
-        GameMaster game;
+        boolean randomDeal = false;
+        boolean externalDeck = false;
+
         switch (args.length) {
             case 3:
-                game = new GameMaster(player1, player2, args[2]);
+                randomDeal = args[2].equalsIgnoreCase("random");
+                externalDeck = args[2].equalsIgnoreCase("newCards");
                 break;
             case 4:
-                game = new GameMaster(player1, player2, args[2], args[3]);
-                break;
-            default:
-                game = new GameMaster(player1, player2);
+                randomDeal = args[2].equalsIgnoreCase("random") || args[3].equalsIgnoreCase("random");
+                externalDeck = args[2].equalsIgnoreCase("newCards") || args[3].equalsIgnoreCase("newCards");
         }
+
+        GameMaster game = new GameMaster(player1, player2, randomDeal, externalDeck);
 
         // Deal each player 5 cards (10 total)
         for (int i = 0; i < 10; i++) {

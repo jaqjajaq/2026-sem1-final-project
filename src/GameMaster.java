@@ -60,38 +60,12 @@ public class GameMaster {
         }
     }
 
-    public GameMaster(Player a, Player b) {
+    public GameMaster(Player a, Player b, boolean random, boolean externalDeck) {
         deck = new ArrayList<>();
         events = new ArrayList<>();
-        assembleDeck();
-        player1 = a;
-        player2 = b;
-        isWon = false;
-        turns = 1;
-        dealRandom = false;
-    }
+        dealRandom = random;
 
-    public GameMaster(Player a, Player b, String option) {
-        deck = new ArrayList<>();
-        events = new ArrayList<>();
-        dealRandom = option.equalsIgnoreCase("random");
-        if (option.equalsIgnoreCase("newCards")) {
-            assembleExternalDeck();
-        } else {
-            assembleDeck();
-        }
-
-        player1 = a;
-        player2 = b;
-        isWon = false;
-        turns = 1;
-    }
-
-    public GameMaster(Player a, Player b, String option1, String option2) {
-        deck = new ArrayList<>();
-        events = new ArrayList<>();
-        dealRandom = option1.equalsIgnoreCase("random") || option2.equalsIgnoreCase("random");
-        if (option1.equalsIgnoreCase("newCards") || option2.equalsIgnoreCase("newCards")) {
+        if (externalDeck) {
             assembleExternalDeck();
         } else {
             assembleDeck();
