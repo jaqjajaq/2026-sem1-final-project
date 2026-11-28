@@ -5,7 +5,11 @@ public class TokenGUI extends JPanel {
     private boolean filled = false;
 
     public TokenGUI() {
-        setPreferredSize(new Dimension(40, 40));
+        Dimension size = new Dimension(30, 30);
+        setPreferredSize(size);
+        setMaximumSize(size);
+        setMinimumSize(size);
+
         setBorder(BorderFactory.createLineBorder(Color.BLACK));
     }
 

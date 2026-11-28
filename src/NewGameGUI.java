@@ -9,7 +9,7 @@ public class NewGameGUI extends JPanel {
         JButton backButton = new JButton("Back");
 
         JCheckBox random = new JCheckBox("Randomize card dealing");
-        JCheckBox externalDeck = new JCheckBox("Randomize card dealing");
+        JCheckBox externalDeck = new JCheckBox("Load deck from file newCards.txt");
 
         ActionListener startListener = new ActionListener() {
             @Override
@@ -17,7 +17,7 @@ public class NewGameGUI extends JPanel {
                 String name1 = player1Name.getText();
                 String name2 = player2Name.getText();
 
-                gui.startGame(name1, name2);
+                gui.startGame(name1, name2, random.isSelected(), externalDeck.isSelected());
             }
         };
 
@@ -35,5 +35,7 @@ public class NewGameGUI extends JPanel {
         add(player2Name);
         add(startGame);
         add(backButton);
+        add(random);
+        add(externalDeck);
     }
 }

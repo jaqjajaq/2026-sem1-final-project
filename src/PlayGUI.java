@@ -120,7 +120,11 @@ public class PlayGUI extends JPanel {
 
     private JPanel createRow(Player p, JPanel cards, JPanel tokens) {
         JPanel row = new JPanel(new BorderLayout(15, 0));
-        row.setBorder(BorderFactory.createTitledBorder(p.getName()));
+        int padding = 10;
+        row.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createTitledBorder(p.getName()),
+            BorderFactory.createEmptyBorder(0,padding,0,padding)  // left & right padding
+        ));
 
         row.add(cards, BorderLayout.CENTER);
         row.add(tokens, BorderLayout.EAST);
@@ -136,15 +140,28 @@ public class PlayGUI extends JPanel {
         p1Cards.setLayout(new FlowLayout(FlowLayout.CENTER, 25, 5));
         p2Cards.setLayout(new FlowLayout(FlowLayout.CENTER, 25, 5));
 
-        p1Tokens = new JPanel(new GridLayout(3, 1, 0, 10));
-        p2Tokens = new JPanel(new GridLayout(3, 1, 0, 10));
+        p1Tokens = new JPanel();
+        p1Tokens.setLayout(new BoxLayout(p1Tokens, BoxLayout.Y_AXIS));
+
+        p2Tokens = new JPanel();
+        p2Tokens.setLayout(new BoxLayout(p2Tokens, BoxLayout.Y_AXIS));
+
+        p1Tokens.add(Box.createVerticalGlue());
+        p2Tokens.add(Box.createVerticalGlue());
         for (int i = 0; i < 3; i++) {
+            if (i > 0) {
+                p1Tokens.add(Box.createVerticalStrut(10));
+                p2Tokens.add(Box.createVerticalStrut(10));
+            }
+
             p1Tokens.add(new TokenGUI());
             p2Tokens.add(new TokenGUI());
         }
+        p1Tokens.add(Box.createVerticalGlue());
+        p2Tokens.add(Box.createVerticalGlue());
 
         cardsArea.add(createRow(game.getPlayer1(), p1Cards, p1Tokens));
-        cardsArea.add(createRow(game.getPlayer1(), p2Cards, p2Tokens));
+        cardsArea.add(createRow(game.getPlayer2(), p2Cards, p2Tokens));
 
         return cardsArea;
     }
@@ -219,10 +236,12 @@ public class PlayGUI extends JPanel {
                 break;
             case "token":
                 for (Component c : getPlayerTokensPanel(event.player).getComponents()) {
-                    TokenGUI t = (TokenGUI) c;
-                    if (!t.isFilled()) {
-                        t.fill();
-                        break;
+                    if (c instanceof TokenGUI) {
+                        TokenGUI t = (TokenGUI) c;
+                        if (!t.isFilled()) {
+                            t.fill();
+                            break;
+                        }
                     }
                 }
                 break;

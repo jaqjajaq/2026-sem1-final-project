@@ -53,10 +53,10 @@ public class GameGUI {
         frame.repaint();
     }
 
-    public void startGame(String name1, String name2) {
+    public void startGame(String name1, String name2, boolean random, boolean externalDeck) {
         Player player1 = new Player(name1);
         Player player2 = new Player(name2);
-        game = new GameMaster(player1, player2);
+        game = new GameMaster(player1, player2, random, externalDeck);
 
         navigate("Play");
     }
