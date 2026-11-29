@@ -1,16 +1,15 @@
 import javax.swing.*;
 import java.awt.*;
 
-public class TokenGUI extends JPanel {
+public class TokenGUI extends JLabel {
     private boolean filled = false;
 
     public TokenGUI() {
+        super(AssetManager.TOKEN_EMPTY);
         Dimension size = new Dimension(30, 30);
         setPreferredSize(size);
         setMaximumSize(size);
         setMinimumSize(size);
-
-        setBorder(BorderFactory.createLineBorder(Color.BLACK));
     }
 
     public boolean isFilled() {
@@ -19,6 +18,6 @@ public class TokenGUI extends JPanel {
 
     public void fill() {
         filled = true;
-        setBackground(Color.ORANGE);
+        setIcon(AssetManager.TOKEN_FILLED);
     }
 }

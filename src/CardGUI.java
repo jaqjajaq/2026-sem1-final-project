@@ -1,5 +1,4 @@
 import javax.swing.*;
-import javax.swing.border.LineBorder;
 import java.awt.*;
 
 public class CardGUI extends JPanel {
@@ -10,18 +9,29 @@ public class CardGUI extends JPanel {
     public CardGUI(Card c) {
         card = c;
 
-        setLayout(new BorderLayout());
         setPreferredSize(new Dimension(110, 150));
-        setBorder(new LineBorder(Color.BLACK));
+        setLayout(null);
+        setOpaque(false);
 
-        add(new JLabel(c.getName()), BorderLayout.NORTH);
-        JPanel numbers = new JPanel();
-        numbers.setLayout(new BorderLayout());
-        health = new JLabel(Integer.toString(c.getHealth()));
-        power = new JLabel(Integer.toString(c.getPower()));
-        numbers.add(health, BorderLayout.CENTER);
-        numbers.add(power, BorderLayout.EAST);
-        add(numbers, BorderLayout.SOUTH);
+        JLabel name = new JLabel(card.getName());
+        name.setForeground(Color.WHITE);
+        health = new JLabel(Integer.toString(card.getHealth()));
+        health.setForeground(Color.WHITE);
+        power = new JLabel(Integer.toString(card.getPower()));
+        power.setForeground(Color.CYAN);
+
+        name.setBounds(8, 6, 102, 16);      // top strip
+        health.setBounds(8, 128, 50, 16);   // bottom strip
+        power.setBounds(88, 128, 50, 16);
+
+        add(name);
+        add(health);
+        add(power);
+
+        ImageIcon icon = AssetManager.cardArt(card.getType());
+        JLabel art = new JLabel(icon);
+        art.setBounds(0, 0, 110, 150);
+        add(art);
     }
 
     public Card getCard() {
