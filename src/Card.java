@@ -30,4 +30,8 @@ public class Card {
     public void takeDamage(int d) {
         health -= d;
     }
+
+    public int getDeterminingProduct() {
+        return getHealth() * getPower();
+    }
 }

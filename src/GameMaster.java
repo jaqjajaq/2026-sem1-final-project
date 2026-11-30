@@ -215,7 +215,7 @@ public class GameMaster {
                         Card firstCard = deck.removeFirst();
                         Card secondCard = deck.removeFirst();
 
-                        boolean chooseCard = firstCard.getHealth() * firstCard.getPower() > secondCard.getHealth() * secondCard.getPower();
+                        boolean chooseCard = firstCard.getDeterminingProduct() >= secondCard.getDeterminingProduct();
                         drawnCard = chooseCard ? firstCard : secondCard;
                         deck.add(chooseCard ? secondCard : firstCard);
                     }

@@ -59,9 +59,7 @@ public class Player {
             Card currentCard = cards[found];
             Card newCard = cards[i];
 
-            int determiningProduct = newCard.getHealth() * newCard.getPower();
-
-            if (determiningProduct > (currentCard.getHealth() * currentCard.getPower()))
+            if (newCard.getDeterminingProduct() > currentCard.getDeterminingProduct())
                 found = i;
         }
 
