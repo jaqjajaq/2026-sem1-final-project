@@ -13,15 +13,22 @@ public class PlayGUI extends JPanel {
     private GameGUI gui;
     private GameMaster game;
 
+    // Header
     private JLabel turnsLabel;
     private JLabel activePlayerLabel;
     private JTextArea gameLogs;
+
+    private JButton attackButton;
+    private JButton swapButton;
+
+    private JLabel deckLabel;
+
+    // Cards area
     private JPanel p1Cards;
     private JPanel p2Cards;
     private JPanel p1Tokens;
     private JPanel p2Tokens;
-    private JButton attackButton;
-    private JButton swapButton;
+
 
     private Timer timer;
     private ArrayList<GameEvent> queue;
@@ -40,11 +47,6 @@ public class PlayGUI extends JPanel {
         setLayout(new BorderLayout());
         add(bg);
 
-        /*
-        add(createHeader(), BorderLayout.NORTH);
-        add(createCardsArea(), BorderLayout.CENTER);
-        */
-
         for (int i = 0; i < 10; i++) {
             game.dealCard();
         }
@@ -58,8 +60,6 @@ public class PlayGUI extends JPanel {
             }
         });
         timer.start();
-
-        setupDebugKey();
     }
 
     public JPanel createHeader() {
@@ -67,6 +67,7 @@ public class PlayGUI extends JPanel {
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setOpaque(false);
 
+        // Top panel with current player, turns, and exit button
         JPanel topbar = new JPanel();
         topbar.setOpaque(false);
         topbar.setPreferredSize(new Dimension(768, 36));
@@ -91,11 +92,13 @@ public class PlayGUI extends JPanel {
         exitButton.addActionListener(new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent ae) {
-                exitGame();
+                timer.stop();
+                gui.navigate("Main Menu");
             }
         });
         topbar.add(exitButton);
 
+        // Lower panel with game battle log & buttons
         JPanel actions = new JPanel();
         actions.setOpaque(false);
         actions.setPreferredSize(new Dimension(768, 128));
@@ -118,8 +121,17 @@ public class PlayGUI extends JPanel {
         status.getViewport().setOpaque(false);
         status.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
+        deckLabel = new JLabel();
+        deckLabel.setPreferredSize(new Dimension(150, 128));
+        deckLabel.setBackground(Color.RED);
+
+        JPanel rightSide = new JPanel(new BorderLayout(16, 0));
+        rightSide.setOpaque(false);
+        rightSide.add(createButtons(), BorderLayout.CENTER);
+        rightSide.add(deckLabel, BorderLayout.EAST);
+
         actions.add(status, BorderLayout.CENTER);
-        actions.add(createButtons(), BorderLayout.EAST);
+        actions.add(rightSide, BorderLayout.EAST);
 
         setActionsEnabled(false);
 
@@ -133,7 +145,7 @@ public class PlayGUI extends JPanel {
         JPanel buttons = new JPanel();
         buttons.setOpaque(false);
         buttons.setLayout(new GridLayout(2, 1, 0, 16));
-        buttons.setPreferredSize(new Dimension(250, 128));
+        buttons.setPreferredSize(new Dimension(200, 128));
 
         attackButton = new JButton("Attack");
         attackButton.addActionListener(new ActionListener() {
@@ -223,6 +235,7 @@ public class PlayGUI extends JPanel {
         }
         setActionsEnabled(false);
 
+        updateDeck();
         GameEvent e = queue.remove(0);
         handle(e);
 
@@ -293,7 +306,6 @@ public class PlayGUI extends JPanel {
                 break;
             case "win":
                 timer.stop();
-                System.out.println("Placeholder. Win thing");
                 break;
         }
     }
@@ -333,58 +345,12 @@ public class PlayGUI extends JPanel {
         swapButton.setEnabled(enabled);
     }
 
-    private void exitGame() {
-        timer.stop();
-        gui.navigate("Main Menu");
-    }
-
     private void pause(int duration) {
         timer.setInitialDelay(duration);
         timer.restart();
     }
 
-    private void setupDebugKey() {
-        getInputMap(WHEN_IN_FOCUSED_WINDOW).put(KeyStroke.getKeyStroke("F12"), "debugDump");
-        getActionMap().put("debugDump", new AbstractAction() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                dumpSizes(PlayGUI.this, 0);
-                saveReferenceImage();
-            }
-        });
-    }
-
-    private void dumpSizes(Component c, int depth) {
-        if (c instanceof Box.Filler) return;   // skip glue/struts
-
-        // position relative to the whole window, not just the parent
-        Rectangle r = SwingUtilities.convertRectangle(c.getParent(), c.getBounds(), this);
-
-        String name = c.getClass().getSimpleName();
-        if (c instanceof AbstractButton) name += " \"" + ((AbstractButton) c).getText() + "\"";
-        if (c instanceof JLabel)         name += " \"" + ((JLabel) c).getText() + "\"";
-
-        System.out.printf("%s%s  x=%d y=%d  %dx%d%n",
-                "  ".repeat(depth), name, r.x, r.y, r.width, r.height);
-
-        if (c instanceof JScrollBar) return;   // don't list the scrollbar's own little parts
-        if (c instanceof Container) {
-            for (Component child : ((Container) c).getComponents()) {
-                dumpSizes(child, depth + 1);
-            }
-        }
-    }
-
-    private void saveReferenceImage() {
-        BufferedImage img = new BufferedImage(getWidth(), getHeight(), BufferedImage.TYPE_INT_RGB);
-        Graphics2D g = img.createGraphics();
-        paint(g);
-        g.dispose();
-        try {
-            ImageIO.write(img, "png", new File("layout_ref.png"));
-            System.out.println("Saved layout_ref.png");
-        } catch (IOException ex) {
-            ex.printStackTrace();
-        }
+    private void updateDeck() {
+        deckLabel.setIcon(AssetManager.DECK_PILE);
     }
 }

@@ -1,18 +1,12 @@
 import javax.swing.*;
 import java.awt.*;
 
-// names
-// start of the game
-// show each cards
-// result of last action
-// game statistics
-
 public class GameGUI {
     private JFrame frame;
     private GameMaster game;
 
     public GameGUI() {
-        frame = new JFrame("Final Project");
+        frame = new JFrame("Mythica");
         frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
         frame.setResizable(false);
 
@@ -29,22 +23,17 @@ public class GameGUI {
         JPanel newPanel;
 
         switch (panel) {
-            case "Main Menu":
-                newPanel = new MainMenuGUI(this);
-                break;
             case "New Game":
                 newPanel = new NewGameGUI(this);
                 break;
             case "Play":
                 newPanel = new PlayGUI(this, game);
                 break;
-            case "End":
-                newPanel = new EndGUI(this);
-                break;
             default:
                 newPanel = new MainMenuGUI(this);
                 break;
         }
+
 
         newPanel.setPreferredSize(new Dimension(800, 600));
         frame.setContentPane(newPanel);
